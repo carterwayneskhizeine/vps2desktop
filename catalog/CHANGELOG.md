@@ -1051,3 +1051,16 @@ codex 0.163.0, claude-code native installer) on 2026-10-23.
   link issued for the Windows client; service active (enabled, linger on),
   bound to 100.126.139.3:6768 only; first project registered through
   `orca-ide project setup-existing-folder`.
+
+## c52 — 2026-11-29 — dsh: drop the rot-prone dist-tag measurement
+
+- dsh 0.2.2-rc.4 → 0.2.2-rc.5 on contabo (`npm install -g
+  @deepseek-ai/dsh@0.2.2-rc.5`; verify + restart passed, startup token
+  rotated). At that moment `latest` and `next` both pointed at rc.5, which
+  made the pitfall bullet's measured `latest=0.2.2-rc.1 / next=0.2.2-rc.4`
+  wrong — third time the numbers had drifted.
+- Removed the measured values from catalog/dsh.md; the bullet now carries
+  only the timeless instruction: check
+  `npm view @deepseek-ai/dsh dist-tags` and install an explicit version or
+  `@next` when you want the newest release. INDEX.yaml summary rephrased the
+  same way.

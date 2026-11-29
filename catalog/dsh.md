@@ -64,10 +64,10 @@ dsh web --no-open --host 172.17.0.1 --port 3080 \
   including linux-x64, so the CLI runs without them. Only rerun with
   `--allow-scripts=node-pty,koffi,protobufjs,@google/genai,@deepseek-ai/dsh-subprocess-local`
   if Verify shows a native module failing to load.
-- **The `latest` dist-tag lags `next`** (measured: `latest=0.2.2-rc.1` while
-  `next=0.2.2-rc.4`). Check `npm view @deepseek-ai/dsh dist-tags` and install
-  `@deepseek-ai/dsh@next` (or an explicit version) when you want the newest
-  release; a plain `npm install -g @deepseek-ai/dsh` reinstalls `latest`.
+- **Don't trust the `latest` dist-tag blindly** — check
+  `npm view @deepseek-ai/dsh dist-tags` and install `@deepseek-ai/dsh@next`
+  (or an explicit version) when you want the newest release; a plain
+  `npm install -g @deepseek-ai/dsh` reinstalls `latest`, which may lag.
 - **Upgrades take effect only after a restart.** `npm install -g` replaces
   the on-disk package while a running `dsh web` keeps the old code in memory.
   Restarting interrupts any in-flight agent turn — check the process has no

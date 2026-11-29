@@ -1011,3 +1011,43 @@ codex 0.163.0, claude-code native installer) on 2026-10-23.
 - The `Verify` step in catalog/aichat.md now says that `--list-models` and
   `--info` never open a connection — only the real `aichat -S "reply with
   OK"` call proves the *default* client works.
+
+## c51 — 2026-11-29 — new component: orca-server (contabo)
+
+- New `orca-server` (ai-cli, github-latest, deps []): the official server-only
+  release tarball — orcad plus the `orca-ide` CLI, ~60 MB download / 190 MB on
+  disk, no desktop dependencies — unpacked to `/opt/orca-server` (sha256
+  verified) and run as a systemd **user** service (`orca-serve`, `--supervise`)
+  with `loginctl enable-linger`. This is the headless Remote Orca Server: the
+  machine keeps the repos, worktrees, terminals and agent sessions, and paired
+  Orca clients (Windows/macOS desktop app, Orca Mobile) drive the agents on it.
+- Service recipe lessons, verified live on contabo (Ubuntu 26.04.1):
+  - the generated user unit **inherits the invoking shell's PATH** into
+    `Environment=PATH=…` — run `serve service install` from a login shell with
+    the nvm PATH loaded and check `--dry-run` first; a bare unit PATH leaves
+    the server unable to find the agent CLIs under `/root/.nvm` and
+    `~/.local/bin`, surfacing only as "command not found" at first agent use.
+  - `systemctl --user` from a script needs `XDG_RUNTIME_DIR=/run/user/<uid>`
+    exported — an interactive login has it, a non-login shell does not.
+  - `--mobile-pairing` requires all interfaces and cannot combine with
+    `--bind <ip>`; the service runs `--no-pairing` by design, and pairing is
+    generated afterwards with `orca-ide pair` / `orca-ide pair --mobile
+    --address <tailscale-ip>` — unchanged on a fixed bind.
+  - **bind the tailnet IP, never 0.0.0.0**: these machines carry no ufw, and
+    Orca's refusal of unpaired public clients is application layer, not a
+    fence — the webssh loopback-bind lesson again.
+  - pairing links are passwords with persistence semantics: an unused offer
+    is reused until `--rotate`, a restart issues a new offer while the old
+    link keeps working until rotated, and desktop/mobile offers coexist as
+    separate device grants.
+  - updates are manual — paired clients cannot update a server-only install:
+    stop the service, replace `/opt/orca-server`, start it again.
+- Not added to any preset (mmx-cli/openwiki precedent): it is a platform
+  service (~0.5 GB idle RSS, one listening port) for users of the Orca IDE
+  clients — an explicit opt-in, not a default capability. checklist.html
+  synced in registry order.
+- Live round trip on contabo: offers generated through `orca-ide pair`
+  accepted — Orca Mobile paired and connected on 2026-11-29, a runtime access
+  link issued for the Windows client; service active (enabled, linger on),
+  bound to 100.126.139.3:6768 only; first project registered through
+  `orca-ide project setup-existing-folder`.

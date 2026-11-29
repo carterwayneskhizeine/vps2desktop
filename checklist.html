@@ -177,6 +177,7 @@ const COMPONENTS = [
   {id:"xfce-desktop",    name:"Xfce desktop",            group:"desktop",  deps:[],                 desc:"Xfce 4 session/panel/terminal + Noto CJK fonts"},
   {id:"xrdp",            name:"xrdp remote desktop",     group:"desktop",  deps:["xfce-desktop"],   desc:"RDP into the Xfce session, TLS hardened"},
   {id:"xrdp-audio",      name:"RDP audio (PipeWire)",    group:"desktop",  deps:["xrdp"],           desc:"Sound inside the RDP session, root workaround included"},
+  {id:"rdp-guard",       name:"RDP guard (fail2ban+iptables)", group:"desktop", deps:["xrdp","fail2ban"], desc:"Bans RDP scanners by accepted-connection rate + kernel connlimit/recent backstops; catches single-source-port slow scanners"},
   {id:"fcitx5-chinese",  name:"Chinese input (fcitx5)",  group:"desktop",  deps:["xfce-desktop"],   desc:"Pinyin + cloud pinyin, system-wide IM environment"},
   {id:"chrome",          name:"Google Chrome",           group:"apps",     deps:[],                 desc:"Always the current stable .deb, root-safe wrapper"},
   {id:"obsidian",        name:"Obsidian",                group:"apps",     deps:["base-tools","xfce-desktop"], desc:"Latest official AppImage in Documents, with icon and trusted desktop launcher"},
@@ -203,11 +204,12 @@ const COMPONENTS = [
   {id:"pi",              name:"pi coding agent",         group:"ai-cli",   deps:["node-nvm"],       desc:"npm global (@earendil-works/pi-coding-agent)"},
   {id:"agent-browser",   name:"agent-browser",           group:"ai-cli",   deps:["node-nvm"],       desc:"Browser automation CLI + managed browser binaries"},
   {id:"mmx-cli",         name:"MiniMax CLI (mmx)",       group:"ai-cli",   deps:["node-nvm"],       desc:"MiniMax's official CLI — text chat, image/video/speech, vision, web search and quota; auth manual"},
-  {id:"browser-mcp",     name:"Browser MCP (sandboxed)", group:"ai-cli",   deps:["chrome","node-nvm","claude-code"], desc:"playwright + chrome-devtools MCP servers run unprivileged, so Chrome keeps its kernel sandbox — no --no-sandbox"},
   {id:"mcp-chrome",      name:"Chrome MCP Server",       group:"ai-cli",   deps:["base-tools","node-nvm"], desc:"Your own persistent Chrome as an MCP endpoint on 127.0.0.1:12306 (Chrome for Testing + AppArmor userns profile, runs unprivileged)"},
+  {id:"browser-mcp",     name:"Browser MCP (sandboxed)", group:"ai-cli",   deps:["chrome","node-nvm","claude-code"], desc:"playwright + chrome-devtools MCP servers run unprivileged, so Chrome keeps its kernel sandbox — no --no-sandbox"},
   {id:"tavily-cli",      name:"tavily-cli (tvly)",       group:"ai-cli",   deps:["uv"],             desc:"Tavily search CLI as a uv tool (key is manual)"},
   {id:"openwiki",        name:"OpenWiki",                group:"ai-cli",   deps:["node-nvm"],       desc:"DeepAgents docs agent that writes and maintains a wiki for a codebase; provider key manual"},
   {id:"aicommits",       name:"aicommits",               group:"ai-cli",   deps:["node-nvm"],       desc:"AI commit messages from staged changes; custom OpenAI-compatible provider (DeepSeek); ~/.aicommits holds the key — chmod 600"},
+  {id:"orca-server",     name:"Orca server (agent IDE)", group:"ai-cli",   deps:[],                 desc:"Official server-only release (orcad + orca-ide) as a systemd user service at /opt/orca-server — install from a login shell (unit inherits PATH), bind the tailnet IP, pair with orca-ide pair"},
 ];
 
 const ALL = COMPONENTS.map(c => c.id);

@@ -11,3 +11,6 @@
 # OS junk
 .DS_Store
 Thumbs.db
+
+# Local agent-harness config: per-clone symlinks + local settings (skill source of truth lives in .agents/)
+/.claude/

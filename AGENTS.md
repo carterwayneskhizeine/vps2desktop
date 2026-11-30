@@ -7,3 +7,4 @@ Entry point for any AI agent (Claude Code, Codex, OpenCode, pi, ...) working in 
 3. **Identify the current machine before SSH**: compare local identity with the target Manifest and Machine Profile; if already on the target VPS, run commands locally. For a remote target, reuse one ControlMaster multiplexed connection for every remote command (see SKILL.md §Connection discipline).
 4. Vocabulary is defined in [`CONTEXT.md`](CONTEXT.md) — use those terms exactly.
 5. Component changes: update `catalog/INDEX.yaml` and append to `catalog/CHANGELOG.md` in the same commit.
+6. **Three-way `machines/` sync** (contabo ↔ mi ↔ wsl-desktop-01): follow [`.agents/skills/machines-sync/SKILL.md`](.agents/skills/machines-sync/SKILL.md) — newest-wins union merge, plan→confirm→execute→verify.

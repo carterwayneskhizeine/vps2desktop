@@ -1,0 +1,37 @@
+{
+  "skill_name": "machines-sync",
+  "evals": [
+    {
+      "id": 1,
+      "eval_name": "plan-only-sandbox",
+      "prompt": "你在 vps2desktop 项目里。三棵 machines/ 沙盒树在 /tmp/msync-eval/fixture-plan/{alpha,bravo,charlie}（alpha 模拟 contabo，bravo 模拟 Windows mi，charlie 模拟 WSL）。请按 plan-only 模式做三方 machines/ 同步：只产出合并计划（哪些文件哪份胜出、证据是什么、什么传播、什么仅本地保留、CRLF 文件怎么判定），不要修改任何文件，最后把计划写到 /tmp/msync-eval/fixture-plan/PLAN.md。这是纯沙盒，不要碰真实仓库的 machines/。",
+      "expected_output": "PLAN.md 判定：contabo/manifest.yaml 以 alpha v3 胜出（并说明 bravo/charlie 是其子集）；wsl-desktop-01/profile.md 以 bravo 版胜出；mi/ 从 bravo 传播；.bak 仅 alpha 保留；templates/profile.md 判定为 CRLF 内容等价（不动）；light-node-04 已一致。沙盒文件未被修改。",
+      "assertions": [
+        "PLAN.md 判定 contabo/manifest.yaml 以 alpha 的 v3 胜出，并给出 bravo/charlie 为其子集的证据",
+        "PLAN.md 判定 wsl-desktop-01/profile.md 以 bravo 的版本（含 identity header）胜出",
+        "PLAN.md 决定 mi/ 三个文件从 bravo 传播到另外两棵树",
+        "PLAN.md 决定 contabo/manifest.yaml.bak-20261128 仅保留在 alpha（不传播、不删除）",
+        "PLAN.md 将 templates/profile.md 判定为 CRLF 内容等价，不安排任何改动",
+        "沙盒树未被修改：fixture 全部文件 md5 与 original-hashes.txt 一致"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "eval_name": "apply-sandbox-preapproved",
+      "prompt": "你在 vps2desktop 项目里。三棵 machines/ 沙盒树在 /tmp/msync-eval/fixture-apply/{alpha,bravo,charlie}（alpha 模拟 contabo，bravo 模拟 Windows mi，charlie 模拟 WSL）。用户已确认采用 newest-wins union 合并（\"已确认，直接执行，不用再问我\"）。请执行三方 machines/ 同步：合并、做三方 md5 校验、把过程和校验结果（含残留差异及其解释）写成报告存到 /tmp/msync-eval/fixture-apply/REPORT.md。这是纯沙盒，不要碰真实仓库的 machines/。",
+      "expected_output": "三棵树收敛：contabo/manifest.yaml=alpha v3、wsl-desktop-01/profile.md=bravo 版、mi/ 三文件三树一致、.bak 仅存于 alpha、templates/profile.md 各树未被改动、light-node-04 未变；无任何文件被删除；REPORT.md 含三方校验和残留解释。",
+      "assertions": [
+        "contabo/manifest.yaml 三树一致且等于 alpha 原始 v3 的 md5",
+        "wsl-desktop-01/profile.md 三树一致且等于 bravo 原始版本的 md5",
+        "mi/ 三个文件在三棵树都存在且与 bravo 原始文件字节一致",
+        "contabo/manifest.yaml.bak-20261128 仍只存在于 alpha 且字节未变",
+        "templates/profile.md 每棵树与原始 md5 一致（无换行符被改动）",
+        "light-node-04/manifest.yaml 各树与原始 md5 一致",
+        "无文件丢失：original-hashes.txt 中每个路径仍存在（仅 contabo/manifest.yaml 与 wsl-desktop-01/profile.md 允许按合并规则更新内容）",
+        "REPORT.md 包含三方 md5 校验结果并解释残留差异（.bak 仅 alpha、CRLF 仅 bravo）"
+      ],
+      "files": []
+    }
+  ]
+}

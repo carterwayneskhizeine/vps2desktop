@@ -1064,3 +1064,14 @@ codex 0.163.0, claude-code native installer) on 2026-10-23.
   `npm view @deepseek-ai/dsh dist-tags` and install an explicit version or
   `@next` when you want the newest release. INDEX.yaml summary rephrased the
   same way.
+
+## c53 — 2026-12-05 — orca-server: make the sha256 check actually verify
+
+The Install recipe saved the release tarball as `server.tar.gz` while
+`orca-server-sha256sums.txt` lists the original asset filenames, so
+`sha256sum --check --ignore-missing` matched nothing: modern coreutils
+abort with "no file was verified", older ones would pass vacuously —
+verifying nothing either way. The tarball is now downloaded under its
+asset name (`orca-server-linux-<arch>.tar.gz`) and a Known Pitfalls
+bullet explains why the filename matters. Found during a live
+1.4.282 → 1.4.290 upgrade on contabo.

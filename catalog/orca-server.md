@@ -54,11 +54,11 @@ test -n "$TS_IP" || { echo "tailscale not authorized; refusing to pick a bind ad
 arch=$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/')
 base=https://github.com/stablyai/orca/releases/latest/download
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
-curl --fail --location --retry 3 -o "$TMP/server.tar.gz" "$base/orca-server-linux-$arch.tar.gz"
+curl --fail --location --retry 3 -o "$TMP/orca-server-linux-$arch.tar.gz" "$base/orca-server-linux-$arch.tar.gz"
 curl --fail --location --retry 3 -o "$TMP/sha256sums.txt" "$base/orca-server-sha256sums.txt"
 (cd "$TMP" && sha256sum --check --ignore-missing sha256sums.txt)
 mkdir -p /opt/orca-server
-tar -xzf "$TMP/server.tar.gz" -C /opt/orca-server --strip-components=1
+tar -xzf "$TMP/orca-server-linux-$arch.tar.gz" -C /opt/orca-server --strip-components=1
 
 loginctl enable-linger root        # the user unit stops at logout without it
 /opt/orca-server/bin/orca-ide serve service install \
@@ -142,6 +142,12 @@ idle RSS ~0.5 GB.
 - **`--mobile-pairing` and `--bind <ip>` are mutually exclusive**, and the
   service runs `--no-pairing` by design: a fixed-bind server pairs through
   `orca-ide pair` afterwards, which works unchanged on a fixed bind.
+- **Save the tarball under its release asset name.** `orca-server-sha256sums.txt`
+  lists the original asset filenames, and `sha256sum --check` matches by
+  filename: a renamed download (e.g. `server.tar.gz`) plus `--ignore-missing`
+  verifies nothing — modern coreutils then abort with "no file was verified",
+  older ones pass vacuously. The Install recipe downloads under the asset name
+  for exactly this reason.
 - **Pairing links are passwords with surprising persistence.** An unused
   offer is reused until `--rotate` replaces it; a restart cannot reprint the
   old offer and issues a new one, and *the earlier link keeps working until

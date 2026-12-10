@@ -1075,3 +1075,15 @@ verifying nothing either way. The tarball is now downloaded under its
 asset name (`orca-server-linux-<arch>.tar.gz`) and a Known Pitfalls
 bullet explains why the filename matters. Found during a live
 1.4.282 → 1.4.290 upgrade on contabo.
+
+## c54 — 2026-12-10 — orca-server: pair the phone via Orca Relay, not through the desktop
+
+A phone paired with `orca-ide pair --mobile --address` rides the client that
+minted the offer: its runtime hop arrives at the server from the desktop's
+address, so closing that desktop disconnects the phone (observed live on
+contabo 2026-12-10 — closing the Windows Orca dropped the Pixel). The Manual
+follow-ups now have a relay bullet: sign the server in (`orca-ide auth
+login`, browser link + verify code) and run `orca-ide pair --mobile --relay`;
+the phone then connects via Orca Relay (E2EE, region-probed, ~1 h invite
+TTL) with only internet. Verified end-to-end: journalctl shows
+`[orcad] relay registered` and `client connected … transport=relay`.

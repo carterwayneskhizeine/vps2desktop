@@ -4,7 +4,7 @@
 |---|---|
 | id | `orca-server` |
 | group | ai-cli |
-| deps | none (Tailscale strongly recommended — the pairing path needs a private network) |
+| deps | none (Tailscale recommended for desktop clients; the phone can use Orca Relay instead — see follow-ups) |
 | channel | github-latest (official server-only release tarball, always latest) |
 
 The headless backend of the Orca IDE: orcad (Orca's own Node runtime server)
@@ -104,6 +104,17 @@ idle RSS ~0.5 GB.
     for Orca Mobile (*Pair*); the phone needs its Tailscale connected.
   Links grant full access — treat them like passwords, hand them only to the
   user's own devices, never into logs or the manifest.
+- **Pair the phone to the server itself via Orca Relay.** A phone paired with
+  `--address` rides the client that minted the offer — its runtime hop arrives
+  at the server from that desktop's address, so closing the desktop drops the
+  phone (observed live 2026-12-10). To cut the middleman: sign the server in
+  (`orca-ide auth login` — prints a browser link plus a code to verify) and
+  mint a relay offer: `orca-ide pair --mobile --relay`. The phone then reaches
+  the server through Orca's cloud (E2EE) with only internet. Confirm in
+  `journalctl --user -u orca-serve`: `[orcad] relay registered`, then
+  `client connected … transport=relay`. Relay invites expire (~1 h) — re-run
+  the pair command for a fresh one. Keep the direct offers too; the phone
+  falls back to them when the relay is unreachable.
 - **Register projects** (otherwise the clients see an empty sidebar):
   `orca-ide project setup-existing-folder --project <id> --host local
   --path /root/Code/<repo> --kind git`.

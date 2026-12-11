@@ -1,0 +1,4 @@
+# Normalize line endings repo-wide: blobs are LF; checkouts materialize LF
+# on every platform (incl. Windows clones) so machines-sync hash diffs stay
+# byte-clean. Binary files are auto-detected and left untouched.
+* text=auto eol=lf

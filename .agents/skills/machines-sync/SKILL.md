@@ -48,9 +48,13 @@ facts from that alias's `manifest.yaml` and add it here.
    candidate copies and diff them; accept a winner only when it demonstrably contains
    everything the losers have (subset check), or after showing the unique content to the
    user. When in doubt, stop and ask — do not guess.
-3. **CRLF is not drift.** Windows git `autocrlf` makes tracked-file copies
-   (`templates/`) byte-differ while content-equal. Strip `\r` and compare before calling
-   something divergent; never "fix" line endings on any side.
+3. **CRLF is not drift — and since repo `.gitattributes` (`001dedd`, 2026-12-11) it
+   should not appear at all.** All clones materialize LF on checkout now. A CRLF
+   byte-diff on a tracked file means one clone is stale or its `autocrlf` was
+   overridden: confirm with a `\r`-strip compare (content-equal ⇒ not a merge
+   divergence), then heal the source — `git merge --ff-only origin/main`, delete the
+   affected files and `git checkout -- <dir>` to re-materialize LF. Never "fix" line
+   endings by rewriting file content on any side.
 4. **Plan → confirm → execute → verify.** Present the merge plan as a table and get an
    explicit yes before writing to any remote machine. Proceed without re-asking only
    when the user pre-approved it in the same request (e.g. "已确认，直接执行").
@@ -59,9 +63,10 @@ facts from that alias's `manifest.yaml` and add it here.
    600/700, deleted when the session closes; one ControlMaster per session, exited at
    the end.
 6. **Verify byte-identity after every write round** — full-tree md5, three-way. The only
-   acceptable residuals: files present on one tree by design, and CRLF byte-diffs of
-   `\r`-verified-equal tracked files. Anything else means the sync failed: fix it and
-   re-verify, never report success off a partial check.
+   acceptable residual: files present on one tree by design. CRLF byte-diffs of
+   `\r`-verified-equal tracked files used to be tolerable — since `001dedd` they are a
+   stale-clone symptom: heal it (ground rule 3) and re-verify to zero. Anything else
+   means the sync failed: fix it and re-verify, never report success off a partial check.
 
 ## Procedure
 
@@ -73,7 +78,8 @@ every differing path:
 - **identical** → skip
 - **one-side-newer** → candidate winner, needs the subset proof
 - **only-one-side** → machine record ⇒ propagate; `.bak-*`/scratch ⇒ keep local-only
-- **CRLF-suspect** → tracked-file pattern ⇒ `\r`-strip compare, likely no-op
+- **CRLF-suspect** → tracked-file pattern ⇒ `\r`-strip compare; content-equal means
+  not drift — heal the CRLF clone (ground rule 3) instead of carrying the residual
 
 ### 2. Merge plan
 One table: `file | copies (size, md5) | verdict | action | winner`. Every "newest wins"

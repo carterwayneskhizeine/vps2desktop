@@ -6,7 +6,10 @@ the real 2026-11-30 merge; the traps at the bottom are all things that actually 
 ## Open one ControlMaster to the Windows host (mi)
 
 ```bash
-PASS=$(awk '/^  password:/{print $2}' machines/wsl-desktop-01/manifest.yaml)  # or mi/manifest.yaml
+# Credential order: wsl-desktop-01/manifest.yaml is the KNOWN-GOOD password for the
+# Windows OpenSSH host (verified 2026-12-11). mi/manifest.yaml's password was rejected
+# that day (Permission denied) — treat it as stale until the user updates it.
+PASS=$(awk '/^  password:/{print $2}' machines/wsl-desktop-01/manifest.yaml)
 AP="$HOME/.ssh/.askpass-mi"                       # NOT /tmp — contabo's /tmp is noexec
 printf '#!/bin/bash\ncat %s/.ssh/.askpass-mi.secret\n' "$HOME" > "$AP"; chmod 700 "$AP"
 printf '%s' "$PASS" > "$HOME/.ssh/.askpass-mi.secret"; chmod 600 "$HOME/.ssh/.askpass-mi.secret"
@@ -68,6 +71,33 @@ echo DONE
 
 Runs as the WSL default user (goldie) → file ownership stays correct.
 
+## Fetch candidate copies out of the WSL tree (newest-wins proof)
+
+Every divergence needs the remote copy fetched back for diffing. Stage WSL→Windows
+first (never pipe content through cmd), then `scp` back. **`scp` into `Temp\sync`
+fails outright if the dir does not exist — create it before any scp into it**
+(bit 2026-12-11):
+
+```
+ssh ... 'if not exist C:\Users\gotmo\AppData\Local\Temp\sync mkdir C:\Users\gotmo\AppData\Local\Temp\sync'
+```
+
+`fetchwsl.sh` (plain `cp` commands, `set -e`, `echo FETCH_OK` at the end):
+
+```bash
+set -e
+S=/mnt/c/Users/gotmo/AppData/Local/Temp/sync
+mkdir -p "$S"
+cp /home/goldie/Code/vps2desktop/machines/<alias>/<file> "$S/wsl-<file>"
+echo FETCH_OK
+```
+
+```
+scp fetchwsl.sh 'gotmo@100.65.21.114:C:/Users/gotmo/AppData/Local/Temp/sync/'
+ssh ... 'wsl.exe bash /mnt/c/Users/gotmo/AppData/Local/Temp/sync/fetchwsl.sh' | tr -d '\0' | tr -d '\r'
+scp 'gotmo@100.65.21.114:C:/Users/gotmo/AppData/Local/Temp/sync/wsl-<file>' .
+```
+
 ## Hash-list the WSL tree
 
 Same staging trick, run script:
@@ -100,7 +130,9 @@ report instead of force).
 | `wsl.exe <cmd> > %TEMP%\f.txt` inside cmd | fine for files, but never pipe *content* back through the console for copying | stage files, apply via script |
 | mtimes UTC+1 vs UTC+8 | "newer" is wrong by 8h across trees | md5 + content diff decide, mtimes only hint |
 | `certutil -hashfile` console encoding | garbled banner text (hash line is clean) | prefer PowerShell `Get-FileHash`; tolerate certutil noise |
-| `\r`-strip before comparing tracked files | CRLF copies declared divergent | content compare after `tr -d '\r'` |
+| `\r`-strip before comparing tracked files | CRLF copies declared divergent | content compare after `tr -d '\r'` — **legacy: since `001dedd` checkouts are LF; CRLF reappearing = stale clone, heal it (SKILL.md rule 3)** |
+| `scp` into a staging dir that doesn't exist | `dest open ...: Failure`, upload aborts | `if not exist ... mkdir` before any scp into `Temp\sync` |
+| `wsl.exe git` prints localized (zh) output | grep/parse unreliable | prefix `wsl.exe LANG=C git ...` when parsing output |
 
 ## Hygiene at the end
 

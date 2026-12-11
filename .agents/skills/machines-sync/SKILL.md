@@ -24,6 +24,14 @@ offers the pull; it never hand-merges tracked files.
 | mi (Windows host) | `C:\Users\gotmo\Code\vps2desktop\machines` | Windows OpenSSH `gotmo@100.65.21.114:22` — facts in `machines/mi/manifest.yaml` |
 | wsl-desktop-01 | `/home/goldie/Code/vps2desktop/machines` | **through the mi host**: stage on Windows, run via `wsl.exe` — facts in `machines/wsl-desktop-01/manifest.yaml` |
 
+Those three are the **default sync set**. `mi-v-mac` (the macOS guest inside `mi`) is a
+QEMU guest that is normally **powered off**, so it is **not** part of the default sync —
+add it as a fourth tree only when the user explicitly says `mi-v-mac` is powered on.
+Facts for that case: `machines/mi-v-mac/manifest.yaml`, path
+`/Users/goldie/Code/vps2desktop/machines`, hostname `goldiedeiMac.local` (never `goldie`),
+IOPlatformUUID `0852E230-…`; from outside it is reachable through the Windows host's
+Tailscale Serve relay `goldie@100.65.21.114:2222`.
+
 Identify the **self tree** first, per repo SKILL.md §Connection discipline. Hostname
 `goldie` and Tailscale IP `100.65.21.114` are ambiguous (WSL mirrored networking):
 Windows = `MachineGuid e9a570c4-…`, WSL = `/etc/machine-id 0d333b75…`. A session on the

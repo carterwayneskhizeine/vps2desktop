@@ -6,21 +6,16 @@ the real 2026-11-30 merge; the traps at the bottom are all things that actually 
 ## Open one ControlMaster to the Windows host (mi)
 
 ```bash
-# Credential order: wsl-desktop-01/manifest.yaml is the KNOWN-GOOD password for the
-# Windows OpenSSH host (verified 2026-12-11). mi/manifest.yaml's password was rejected
-# that day (Permission denied) — treat it as stale until the user updates it.
-PASS=$(awk '/^  password:/{print $2}' machines/wsl-desktop-01/manifest.yaml)
-AP="$HOME/.ssh/.askpass-mi"                       # NOT /tmp — contabo's /tmp is noexec
-printf '#!/bin/bash\ncat %s/.ssh/.askpass-mi.secret\n' "$HOME" > "$AP"; chmod 700 "$AP"
-printf '%s' "$PASS" > "$HOME/.ssh/.askpass-mi.secret"; chmod 600 "$HOME/.ssh/.askpass-mi.secret"
-unset PASS                                        # never keep it in a shell var longer than needed
+# Primary: SSH KEY. contabo's id_ed25519 is installed on the Windows host
+# (administrators_authorized_keys + ~/.ssh/authorized_keys, since 2026-12-11, tested
+# working; see machines/mi/manifest.yaml notes — “不要再用密码试，走 key”).
+# Fallback (only if key auth fails): password from machines/wsl-desktop-01/manifest.yaml
+# — askpass recipe in “Password fallback” at the bottom of this file.
 
 SSHCTL="$HOME/.ssh/vps2desktop-mi"; rm -f "$SSHCTL"
-SSH_ASKPASS="$AP" SSH_ASKPASS_REQUIRE=force DISPLAY=:0 \
-  ssh -o ControlMaster=yes -o ControlPath="$SSHCTL" -o ControlPersist=30m \
-      -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 \
-      -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no \
-      gotmo@100.65.21.114 'true'                  # open once; reuse for everything after
+ssh -o ControlMaster=yes -o ControlPath="$SSHCTL" -o ControlPersist=30m \
+    -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 \
+    gotmo@100.65.21.114 'true'                  # open once; reuse for everything after
 # reuse:  ssh -o ControlPath="$SSHCTL" gotmo@100.65.21.114 '<cmd>'
 # close:  ssh -O exit -o ControlPath="$SSHCTL" gotmo@100.65.21.114
 ```
@@ -134,10 +129,33 @@ report instead of force).
 | `scp` into a staging dir that doesn't exist | `dest open ...: Failure`, upload aborts | `if not exist ... mkdir` before any scp into `Temp\sync` |
 | `wsl.exe git` prints localized (zh) output | grep/parse unreliable | prefix `wsl.exe LANG=C git ...` when parsing output |
 
+## Password fallback (only if key auth fails)
+
+The known-good Windows account password lives in `machines/wsl-desktop-01/manifest.yaml`
+(verified 2026-12-11 by actual login). `machines/mi/manifest.yaml`'s password field holds
+a **stale value** (the 2026-11-30 password was rejected; the correct one is unrecorded —
+per that manifest: ask the user, or use the key). Askpass helper in `~/.ssh`, never
+`/tmp` — contabo's `/tmp` is noexec:
+
+```bash
+PASS=$(awk '/^  password:/{print $2}' machines/wsl-desktop-01/manifest.yaml)
+AP="$HOME/.ssh/.askpass-mi"
+printf '#!/bin/bash\ncat %s/.ssh/.askpass-mi.secret\n' "$HOME" > "$AP"; chmod 700 "$AP"
+printf '%s' "$PASS" > "$HOME/.ssh/.askpass-mi.secret"; chmod 600 "$HOME/.ssh/.askpass-mi.secret"
+unset PASS                                        # never keep it in a shell var longer than needed
+
+SSHCTL="$HOME/.ssh/vps2desktop-mi"; rm -f "$SSHCTL"
+SSH_ASKPASS="$AP" SSH_ASKPASS_REQUIRE=force DISPLAY=:0 \
+  ssh -o ControlMaster=yes -o ControlPath="$SSHCTL" -o ControlPersist=30m \
+      -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8 \
+      -o PreferredAuthentications=password,keyboard-interactive -o PubkeyAuthentication=no \
+      gotmo@100.65.21.114 'true'
+```
+
 ## Hygiene at the end
 
 ```
 ssh ... 'rmdir /s /q C:\Users\gotmo\AppData\Local\Temp\sync'
 ssh -O exit -o ControlPath="$SSHCTL" gotmo@100.65.21.114
-rm -f "$HOME/.ssh/.askpass-mi" "$HOME/.ssh/.askpass-mi.secret"
+rm -f "$HOME/.ssh/.askpass-mi" "$HOME/.ssh/.askpass-mi.secret"   # only if the password fallback was used
 ```

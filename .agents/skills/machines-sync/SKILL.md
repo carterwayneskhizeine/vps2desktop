@@ -21,7 +21,7 @@ offers the pull; it never hand-merges tracked files.
 | Tree | Path | Access |
 |---|---|---|
 | contabo | `/root/Code/vps2desktop/machines` | local when the session runs on contabo (hostname `vmi3680092`, machine-id `791bf8e3…`) |
-| mi (Windows host) | `C:\Users\gotmo\Code\vps2desktop\machines` | Windows OpenSSH `gotmo@100.65.21.114:22` — facts in `machines/mi/manifest.yaml` |
+| mi (Windows host) | `C:\Users\gotmo\Code\vps2desktop\machines` | Windows OpenSSH `gotmo@100.65.21.114:22` — facts in `machines/mi/manifest.yaml`; **SSH key preferred** (contabo `id_ed25519` installed there 2026-12-11), password fallback from `machines/wsl-desktop-01/manifest.yaml` |
 | wsl-desktop-01 | `/home/goldie/Code/vps2desktop/machines` | **through the mi host**: stage on Windows, run via `wsl.exe` — facts in `machines/wsl-desktop-01/manifest.yaml` |
 
 Those three are the **default sync set**. `mi-v-mac` (the macOS guest inside `mi`) is a

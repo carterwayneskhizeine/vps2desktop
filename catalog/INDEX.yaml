@@ -260,7 +260,7 @@ components:
     group: ai-cli
     deps: [base-tools, node-nvm, claude-code]
     channel: github-source
-    summary: Latest cyrus source built with pnpm and linked with npm; guarded config initialization; Linear OAuth, provider credentials and repository setup stay manual. Includes Cloudflare routing, Agent delegation checks, multi-runner selection, the permission posture for the Claude and Codex runners, and session extension (custom MCP servers, the strictMcpConfig plugin gate, skill sources).
+    summary: Latest cyrus source built with pnpm and linked with npm; guarded config initialization; Linear OAuth, provider credentials and repository setup stay manual. Includes Cloudflare routing, Agent delegation checks, multi-runner selection, the permission posture for the Claude and Codex runners, session extension (custom MCP servers, the strictMcpConfig plugin gate, skill sources), the permission-branch update flow (main stays a clean upstream mirror), and the CLI-shadowing pitfall (a leftover npm-global package silently replaces the source build — verify the resolved path).
 
   - id: cc-switch-cli
     name: cc-switch CLI

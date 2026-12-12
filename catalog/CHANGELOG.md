@@ -1087,3 +1087,29 @@ login`, browser link + verify code) and run `orca-ide pair --mobile --relay`;
 the phone then connects via Orca Relay (E2EE, region-probed, ~1 h invite
 TTL) with only internet. Verified end-to-end: journalctl shows
 `[orcad] relay registered` and `client connected … transport=relay`.
+
+## c55 — 2026-12-12 — cyrus: permission posture and contabo install reality recorded
+
+Documents what the 2026-12-12 upstream sync (v0.2.83 → v0.2.87-test.8,
+merge `887a12d9`) and the CLI-shadowing discovery changed, recorded in
+`catalog/cyrus.md` by commit `3423f3a` — which should have carried this
+entry (AGENTS.md rule 5):
+
+- **Claude runner posture**: new `claudePermissionMode` config key
+  (the config.json route to bypass; under root it is hard-rejected without
+  `IS_SANDBOX=1`). An explicit value takes precedence over upstream's
+  `toolApprovalMode: "auto"` classifier fallback — unset, the auto
+  fallback applies. This machine runs `bypassPermissions`.
+- **`claudeAllowedDirectories`** entries are documented as full operating
+  directories (each an `--add-dir` root granted `Edit`/`Write`), not a
+  read whitelist.
+- **"Updating a source install" now records contabo's branch model**:
+  `main` (local and fork) stays a clean upstream mirror — never merge into
+  it, never push it; all work and the worker live on
+  `feat/claude-full-permissions-sync`, updated by merging `upstream/main`.
+- **New Known Pitfall — the interactive CLI shadows silently**: a leftover
+  npm-global `cyrus-ai` package (installed 2026-10-19, never replaced)
+  kept `cyrus --version` at 0.2.73 while the worker ran 0.2.87-test.8;
+  spotted 2026-12-12. The worker runs `node dist/src/app.js` directly, so
+  only the interactive CLI desyncs — verify the resolved path, not just
+  the version, and re-run `npm link` after an nvm/node change.

@@ -125,6 +125,21 @@ first). A running process keeps the code it loaded at startup, so `git pull`
 alone never changes behavior. `npm link` does not need repeating unless the
 package's `bin` entry changes.
 
+**Branch strategy on contabo (since 2026-11-22):** the checkout's `main`
+tracks upstream as a clean mirror, and all local work lives on
+`feat/claude-full-permissions-sync` — the branch the worker actually runs,
+carrying the maximum-permission config keys (`claudePermissionMode`,
+full-operating-directory `claudeAllowedDirectories`). Updating it is not a
+`--ff-only` pull: fetch upstream (`cyrusagents/cyrus`), `git merge
+upstream/main` into the feature branch, resolve conflicts, then install /
+build / restart. The recurring conflict sites are `ClaudeRunner.ts`'s
+permissionMode line — keep explicit `claudePermissionMode` precedence over
+the upstream `toolApprovalMode: "auto"` fallback — and the CHANGELOG
+Unreleased block. After an nvm or node version change, re-run the
+`npm link` step: the global bin symlink lives in the versioned prefix, and a
+stale `cyrus` can silently fall back to a leftover npm-global package (see
+Known Pitfalls).
+
 ## Runners and permission posture
 
 Cyrus runs one runner per Agent Session. `CYRUS_DEFAULT_RUNNER` in `.env` picks
@@ -160,10 +175,24 @@ from the issue when it should fall back to `claude`.
   (`ls`, `cat`), resolves symlinks to their real path before applying rules,
   and lets explicit deny rules win over bypass mode. Only allow-listing a
   directory lifts it.
-- `claudeAllowedDirectories` in `config.json` whitelists extra directories for
-  every Claude session: entries are `~`-expanded, granted as `Read(dir/**)`,
-  and carved out of the home-directory deny list. Hot reload; removing the key
-  restores the default.
+- `claudeAllowedDirectories` in `config.json` grants extra directories to
+  every Claude session: entries are `~`-expanded and carved out of the
+  home-directory deny list. Since 2026-11 they are full operating
+  directories, not just a read whitelist: each entry is also registered as a
+  session `--add-dir` root and granted `Edit(dir/**)`/`Write(dir/**)`
+  patterns, so sessions that already have write tools can edit files and run
+  builds there directly. Read-only sessions stay read-only; other runners
+  (Codex etc.) are unaffected. Hot reload; removing the key restores the
+  default.
+- `claudePermissionMode` in `config.json` picks the Claude permission mode
+  per session (`default`, `acceptEdits`, `auto`, `bypassPermissions`,
+  `dontAsk`, `plan`); omitting it restores the built-in `default`, which
+  auto-denies headless tool calls that fall through rule analysis. This is
+  the config.json route to bypass, distinct from the settings.json
+  `permissions.defaultMode` route above — both are hard-rejected under root
+  without `IS_SANDBOX=1`. An explicit `claudePermissionMode` takes precedence
+  over upstream's `toolApprovalMode: "auto"` (classifier review); unset, the
+  upstream auto fallback applies. On this machine it is `bypassPermissions`.
 
 ## Extending Claude sessions (MCP, plugins, skills)
 
@@ -471,7 +500,14 @@ process is not proof of reboot persistence.
   global bin at `apps/cli/dist/src/app.js`; moving or deleting the checkout
   breaks the command, and every `git pull` needs `pnpm install && pnpm build`
   before the new code runs. Verify the resolved path, not just `--version`: both
-  an old npm package and a source build report a version number.
+  an old npm package and a source build report a version number. This divergence
+  actually happened on contabo: the npm-global `cyrus-ai@0.2.73` installed
+  2026-10-19 kept shadowing the source install because the replacement step had
+  never been executed there — spotted 2026-12-12 (`cyrus --version` said 0.2.73
+  while the worker ran 0.2.87-test.8) and fixed with the Install block's
+  uninstall + `npm link`. Note the blast radius: the worker runs
+  `node dist/src/app.js` directly, so only the interactive CLI is desynced, not
+  issue processing.
 - **`Invalid webhook signature`**: verify that the app's Webhook Signing Secret
   was copied into `LINEAR_WEBHOOK_SECRET`, with no placeholder or accidental
   whitespace. OAuth authorization can succeed while this independent secret is

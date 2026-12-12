@@ -330,7 +330,7 @@ components:
     group: ai-cli
     deps: [chrome, node-nvm, claude-code]
     channel: npm
-    summary: The playwright and chrome-devtools MCP servers run as a dedicated unprivileged account, so Chrome keeps its kernel-level sandbox instead of needing --no-sandbox on a root-managed VPS (which would let a hostile page reach the root-owned host). Ships the setpriv launcher scripts, the plugin-config patch, and the one-command repair skill that survives plugin auto-upgrades wiping the fix. Claude Code 2.1.303 no longer ships the claude-plugins-official marketplace built in — add it from github.com/anthropics/claude-plugins-official first. /root must be mode 711 so the run account can traverse to the nvm Node tree.
+    summary: The playwright and chrome-devtools MCP servers run as a dedicated unprivileged account, so Chrome keeps its kernel-level sandbox instead of needing --no-sandbox on a root-managed VPS (which would let a hostile page reach the root-owned host). Ships setpriv wrappers (root-owned, runtime identity re-pointed via RUN_USER at the top) and registers both servers at user scope in ~/.claude.json — the official plugins that package the same servers are disabled but kept installed for reversibility, so a plugin upgrade can no longer silently revert the fix (no plugin-config patching, no repair skill). /root must be mode 711 so the run account can traverse to the nvm Node tree; the account gets its own npm cache and X cookie, falls back to --headless without a display, and gets workspace write access via a POSIX ACL for named outputs.
 
   - id: tavily-cli
     name: tavily-cli (tvly)

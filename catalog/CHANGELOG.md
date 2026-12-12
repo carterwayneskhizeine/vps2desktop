@@ -1113,3 +1113,33 @@ entry (AGENTS.md rule 5):
   spotted 2026-12-12. The worker runs `node dist/src/app.js` directly, so
   only the interactive CLI desyncs — verify the resolved path, not just
   the version, and re-run `npm link` after an nvm/node change.
+
+## c56 — 2026-12-13 — browser-mcp: user-scope registration replaces the plugin-config patch
+
+Rework of `catalog/browser-mcp.md` after the plugin-patch approach kept
+breaking in practice:
+
+- **Registration moved out of the plugin cache.** Both servers are
+  registered at user scope in `~/.claude.json` (`mcp__playwright__*`,
+  `mcp__chrome-devtools__*`) through wrappers; the official plugins that
+  package the same servers are **disabled but kept installed** for
+  reversibility. A plugin upgrade can no longer silently revert the fix —
+  the plugin-config patch and the `browser-mcp-root-ns` repair skill are
+  gone.
+- **Launchers → wrappers.** Same `setpriv` drop-to-unprivileged design, but
+  the wrapper stays root and the runtime identity is re-pointed by editing
+  `RUN_USER` at the top. Each wrapper resolves the newest nvm Node itself,
+  gives the run account its own npm cache, keeps server state inside the
+  account's home, uses the display only when the X socket + cookie exist
+  (otherwise `--headless`), and grants workspace write access via POSIX ACL.
+- **Run account renamed to `awb`** ("Automated Web Browser") — the name is a
+  machine detail read back from the wrapper's `RUN_USER`, never hardcoded.
+  The host's `mcpchrome` account belongs to the separate mcp-chrome project.
+- **Guard/Verify rewritten**: the Guard checks the user-scope registration;
+  the Verify does a live stdio handshake through each wrapper ending in a
+  real `tools/call` navigate, asserting during the call that Chrome runs as
+  the run account with no `--no-sandbox`.
+- **New Known Pitfalls**: concurrent sessions contend for one browser
+  profile; user-scope servers don't load in `claude -p --bare` (pass
+  `--mcp-config` explicitly); re-enabling the plugins brings the root
+  problem back and doubles every tool.

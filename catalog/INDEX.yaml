@@ -231,7 +231,7 @@ components:
     group: runtime
     deps: []
     channel: official-script
-    summary: Latest nvm via install script, latest Node LTS, pnpm via npm. Non-interactive PATH discipline required — the node bin dir must be on PATH *before* calling npm, or nvm install leaves npm unfound.
+    summary: Latest nvm via install script, latest Node LTS, pnpm via npm. Non-interactive PATH discipline required — the node bin dir must be on PATH *before* calling npm, or nvm install leaves npm unfound. Major-line migration (v24→v26): upgrade nvm first (lts/* needs the new LTS codename); --reinstall-packages-from is one all-or-nothing npm transaction (one failing native build rolls back everything); npm ≥12 blocks install scripts (per-package --allow-scripts / --ignore-scripts); inherited NVM_BIN keeps long-lived shells and tmux panes on the old version.
 
   - id: uv
     name: uv (Python)

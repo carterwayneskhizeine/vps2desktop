@@ -1143,3 +1143,28 @@ breaking in practice:
   profile; user-scope servers don't load in `claude -p --bare` (pass
   `--mcp-config` explicitly); re-enabling the plugins brings the root
   problem back and doubles every tool.
+
+## c57 — 2026-12-18 — node-nvm: major-line migration pitfalls (contabo v24 → v26)
+
+Migrating contabo's default Node from v24.22.0 to v26.15.1 (keeping v24.24.0
+for a project that pins `engines: >=24 <25`) surfaced six reusable lessons,
+now in `node-nvm.md` Known Pitfalls and the INDEX summary:
+
+- Upgrade nvm before `nvm install --lts`: `lts/*` is computed from nvm's
+  builtin LTS table, and 0.40.8 didn't know `lithium` (Node 26).
+- `--reinstall-packages-from` is one all-or-nothing npm transaction —
+  `better-sqlite3@11` (no Node-26 prebuild, source build breaks on the new
+  V8 API) rolled back the entire global batch. Reinstall in groups.
+- npm ≥12 blocks lifecycle scripts: `--allow-scripts=better-sqlite3`
+  (openwiki), `--allow-scripts=opencode-ai`, `--ignore-scripts` for
+  mcp-chrome-bridge (better-sqlite3 dep unused at runtime).
+- Rolled-back installs leave dangling bin symlinks that EEXIST the retry.
+- Inherited `NVM_BIN` pins long-lived shells and tmux panes to the old
+  version regardless of the `default` alias; fix tmux global env for new
+  panes.
+- Keep one version per `engines` major pin; repoint hardcoded version-dir
+  paths (systemd units, native-messaging manifests, hook commands) and
+  rebuild ABI-bound addons.
+
+Machine records (machines/contabo, Local State) updated in the same session;
+backup of every rewritten config at `/root/.node-migration-backup-20261218/`.

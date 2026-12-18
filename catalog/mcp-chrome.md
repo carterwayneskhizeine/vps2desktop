@@ -297,3 +297,12 @@ Client configuration for an MCP client that speaks streamable HTTP:
 - **Loopback only, and no authentication.** `12306` binds `127.0.0.1` and every tool runs
   with the browser's cookies. Never publish the port through a tunnel or reverse proxy
   without an auth layer in front.
+- **Node-major migrations touch five things at once (measured 2026-12-18, v24 → v26).**
+  The native host is spawned by Chrome from a native-messaging manifest, and this host has
+  **four** of them: `~/.config/google-chrome-for-testing/NativeMessagingHosts/`,
+  `/etc/opt/chrome_for_testing/native-messaging-hosts/` (system-wide — and the one
+  Chrome-for-Testing actually honors first, overriding the user copy),
+  `/etc/opt/chrome/native-messaging-hosts/`, and a stray chromium one. Update all or the
+  old tree silently wins. Also: installing the bridge with npm `--ignore-scripts` (see
+  node-nvm pitfalls) leaves `dist/run_host.sh` mode 644 — the postinstall's chmod was
+  skipped — and the native host then dies without a useful error; `chmod +x` it.

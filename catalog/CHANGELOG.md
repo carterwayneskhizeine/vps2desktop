@@ -1168,3 +1168,15 @@ now in `node-nvm.md` Known Pitfalls and the INDEX summary:
 
 Machine records (machines/contabo, Local State) updated in the same session;
 backup of every rewritten config at `/root/.node-migration-backup-20261218/`.
+
+## c58 — 2026-12-18 — mcp-chrome: native-host manifests and exec bit during node migration
+
+While migrating contabo's Node to v26 the native host kept coming back on the
+old version: Chrome-for-Testing honors the **system-wide**
+`/etc/opt/chrome_for_testing/native-messaging-hosts/` manifest over the user
+copy, and this host carries four chromemcp manifests in total (user CfT,
+`/etc/opt/chrome_for_testing`, `/etc/opt/chrome`, one stray chromium). Update
+all of them. Separately, an npm `--ignore-scripts` install (needed for the
+bridge under Node ≥26, see c57) skips the postinstall chmod and leaves
+`dist/run_host.sh` mode 644 — the native host dies without a useful error
+until it is made executable. Both recorded in mcp-chrome.md Known Pitfalls.

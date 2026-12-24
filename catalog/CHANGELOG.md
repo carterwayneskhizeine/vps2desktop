@@ -1180,3 +1180,20 @@ all of them. Separately, an npm `--ignore-scripts` install (needed for the
 bridge under Node ≥26, see c57) skips the postinstall chmod and leaves
 `dist/run_host.sh` mode 644 — the native host dies without a useful error
 until it is made executable. Both recorded in mcp-chrome.md Known Pitfalls.
+
+## c59 — 2026-12-24 — codex: upgrade runbook with config-drift gates + codex-upgrade skill
+
+A Codex upgrade is no longer "rerun Install and hope": codex.md gains an
+Upgrade section that backs up `~/.codex/config.toml` first and gates the
+result on version == npm latest, doctor posture, login mode, a config diff
+against the backup, and a plugin sanity check. The co-managing ChatGPT
+desktop app — not npm — rewrites the file and drops hand-maintained
+`[marketplaces.*]`, `[projects.*] trust_level` and `[hooks.state.*]` hash
+blocks (seen on contabo 2026-12-15/12-19; the 2026-12-24 npm upgrade
+0.179.0 → 0.180.0 left it untouched, which is the expected case but not an
+excuse to skip the diff). `codex plugin list` legitimately takes ~2 minutes
+on remote catalogs — slowness is not a hang. Hook trust is proven with a
+live `codex exec` in the hooked project, never assumed from a clean doctor.
+The manual runbook lives at `.agents/skills/codex-upgrade/SKILL.md`
+(explicit-invocation only) and carries the fleet-specific parts catalog
+stays silent about, including the frozen claude-mem plugin version.

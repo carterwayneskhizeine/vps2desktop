@@ -29,6 +29,36 @@ for d in /root/.nvm/versions/node/*/bin; do PATH="$d:$PATH"; done
 codex --version
 ```
 
+## Upgrade
+
+`Install` above *is* the upgrade (always-latest channel): rerun it, then pass
+every gate below. A failed gate means stop and fix before recording anything.
+The on-demand runbook that wires this into a full session lives in
+`.agents/skills/codex-upgrade/SKILL.md`.
+
+1. **Back up first**: `cp -p ~/.codex/config.toml
+   ~/.codex/config.toml.bak-codex-upgrade-$(date +%Y%m%d-%H%M%S)`.
+2. Rerun **Install** (`npm install -g @openai/codex@latest`). If npm ≥12 warns
+   about blocked scripts, rerun with `--allow-scripts=@openai/codex`.
+3. **Verify**: `codex --version` equals npm latest; `codex doctor` still shows
+   the posture from §Permission posture (`unrestricted fs + enabled network ·
+   approval Never`); `codex login status` still reports the expected auth mode.
+4. **Config drift check (mandatory)**: diff `~/.codex/config.toml` against the
+   backup. npm upgrades do not rewrite the file — the co-managing ChatGPT
+   desktop app does (Known Pitfalls) and drops hand-maintained blocks:
+   top-level posture keys, custom `[marketplaces.*]`, `[projects.*]`
+   `trust_level`, and `[hooks.state.*]` trusted hashes. Restore missing blocks
+   from the backup (or an older known-good `config.toml.bak-*`), then prove
+   hook trust with a live session (`codex exec` in the hooked project) instead
+   of trusting a clean doctor alone.
+5. **Plugins**: `codex plugin list` must still show third-party plugins as
+   installed/enabled. It fetches remote marketplace catalogs and can take
+   ~2 minutes — slowness is not a hang. Never update third-party plugins as a
+   side effect of a CLI upgrade unless explicitly asked.
+6. **Record**: update the machine manifest `installed:` codex entry (version
+   chain + date) and the profile row; add a dated profile section whenever
+   anything beyond the version number changed.
+
 ## Permission posture (config.toml)
 
 `~/.codex/config.toml` controls the CLI's sandbox and approvals. Top-level keys

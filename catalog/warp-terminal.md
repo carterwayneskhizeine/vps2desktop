@@ -49,6 +49,14 @@ dpkg-query -W -f='${Version}\n' warp-terminal && warp-terminal --version
 - Warp renders on the GPU. Under xrdp there is none — it falls back to Mesa software rendering (llvmpipe), which needs `libgl1-mesa-dri`; expect slower first paint than on a GPU box, typing stays usable.
 - **Login is manual**: first launch asks for a Warp account (browser OAuth). Never automate it.
 - The `.deb` from warp.dev does the same repo setup automatically — the manual steps above just make it explicit and idempotent.
+- **Signing keys rotate.** A keyring fetched months earlier can lack the key that
+  signs today's Release: `apt update` fails with `NO_PUBKEY <key-id>` for
+  `releases.warp.dev` and keeps serving the stale index, silently freezing
+  upgrades at old versions. Re-run Install step 1 (refetch
+  `https://releases.warp.dev/linux/keys/warp.asc`, dearmor, install to
+  `/etc/apt/keyrings/warpdotdev.gpg`), and confirm the reported key id appears in
+  `gpg --show-keys /etc/apt/keyrings/warpdotdev.gpg` (contabo 2026-12-25: the
+  2026-10-19 keyring lacked key `5AC01A19A09FA9A6`).
 
 ## Manual follow-ups
 

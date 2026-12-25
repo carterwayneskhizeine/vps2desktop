@@ -1197,3 +1197,17 @@ live `codex exec` in the hooked project, never assumed from a clean doctor.
 The manual runbook lives at `.agents/skills/codex-upgrade/SKILL.md`
 (explicit-invocation only) and carries the fleet-specific parts catalog
 stays silent about, including the frozen claude-mem plugin version.
+
+## c60 — 2026-12-25 — warp-terminal: apt signing-key rotation breaks repo refresh (contabo)
+
+Warp added a new Release signing key after the 2026-10 era: keyrings fetched
+earlier lack it, `apt update` fails with `NO_PUBKEY 5AC01A19A09FA9A6` for
+`releases.warp.dev` and keeps serving the stale index — upgrade candidates
+silently freeze at October-era versions. The fix is a rerun of Install step 1:
+refetch `https://releases.warp.dev/linux/keys/warp.asc`, dearmor, install to
+`/etc/apt/keyrings/warpdotdev.gpg`, then `apt-get update` and check the reported
+key id against `gpg --show-keys`. Recorded as a Known Pitfall in
+warp-terminal.md; the INDEX.yaml summary carries a one-line pointer. Found on
+contabo 2026-12-25 while upgrading chatgpt 26.1212 → 26.1218, which itself
+needed no catalog change: its vendor repo, root-safe wrapper and launchers
+survive a plain `apt upgrade` untouched.

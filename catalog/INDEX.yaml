@@ -202,7 +202,7 @@ components:
     group: apps
     deps: []
     channel: apt
-    summary: Official releases.warp.dev apt repo (stable), GPG-signed; auto-updates with apt. GPU-rendered terminal — uses Mesa llvmpipe under RDP. Login manual.
+    summary: Official releases.warp.dev apt repo (stable), GPG-signed; auto-updates with apt. GPU-rendered terminal — uses Mesa llvmpipe under RDP. Login manual. Signing keys rotate — refetch keys.asc when apt update reports NO_PUBKEY for releases.warp.dev.
 
   - id: docker-desktop
     name: Docker Desktop
